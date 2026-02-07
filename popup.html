@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Autofill</title>
+  <style>
+    * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 520px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #F6F0D7;
+  color: #2c3e50;
+}
+
+.container {
+  background: white;
+  min-height: 550px;
+  max-height: 650px;
+  overflow-y: auto;
+}
+
+.header {
+  background: linear-gradient(135deg, #89986D 0%, #9CAB84 100%);
+  color: white;
+  padding: 24px;
+}
+
+.header h1 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.header p {
+  font-size: 13px;
+  opacity: 0.95;
+}
+
+.content {
+  padding: 24px;
+}
+
+.alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.alert.show {
+  display: flex;
+}
+
+.alert-info {
+  background: #F6F0D7;
+  border: 1px solid #C5D89D;
+  color: #5a6845;
+}
+
+.alert-error {
+  background: #fef2f2;
+  border: 1px solid #ef4444;
+  color: #991b1b;
+}
+
+.alert-success {
+  background: #f0fdf4;
+  border: 1px solid #9CAB84;
+  color: #4a5a3a;
+}
+
+.alert-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+input[type="text"],
+input[type="file"],
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #C5D89D;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+input[type="text"]:focus,
+select:focus {
+  outline: none;
+  border-color: #89986D;
+  box-shadow: 0 0 0 3px rgba(137, 152, 109, 0.1);
+}
+
+.btn {
+  width: 100%;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #89986D 0%, #9CAB84 100%);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7a8961 0%, #8d9c78 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(137, 152, 109, 0.3);
+}
+
+.btn-success {
+  background: #9CAB84;
+  color: white;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #8d9c78;
+}
+
+.btn-danger {
+  background: #ef4444;
+  color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.btn-secondary {
+  background: #F6F0D7;
+  color: #5a6845;
+  border: 1px solid #C5D89D;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #ede7ce;
+}
+
+.btn-outline {
+  background: white;
+  color: #89986D;
+  border: 1px solid #89986D;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: #F6F0D7;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.field-list {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid #C5D89D;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.field-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #F6F0D7;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.field-item:last-child {
+  border-bottom: none;
+}
+
+.field-item:hover {
+  background: #F6F0D7;
+}
+
+.field-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-name {
+  font-weight: 500;
+  color: #111827;
+}
+
+.field-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.field-type {
+  display: inline-block;
+  background: #F6F0D7;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #5a6845;
+}
+
+.field-required {
+  color: #ef4444;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.field-mapping select {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  border: 1px solid #C5D89D;
+  border-radius: 6px;
+}
+
+.checkbox-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  background: #F6F0D7;
+  border: 1px solid #C5D89D;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.checkbox-wrapper input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  margin-top: 2px;
+  accent-color: #89986D;
+}
+
+.checkbox-content {
+  flex: 1;
+}
+
+.checkbox-content label {
+  margin: 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #5a6845;
+}
+
+.checkbox-content p {
+  font-size: 12px;
+  color: #5a6845;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+
+.progress-container {
+  margin: 20px 0;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 10px;
+  background: #F6F0D7;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #89986D 0%, #9CAB84 100%);
+  transition: width 0.3s;
+  width: 0%;
+}
+
+.progress-text {
+  text-align: center;
+  font-size: 13px;
+  color: #5a6845;
+  font-weight: 500;
+}
+
+.steps {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.steps::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  background: #C5D89D;
+  z-index: 0;
+}
+
+.step {
+  flex: 1;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #F6F0D7;
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 2px solid white;
+}
+
+.step.active .step-circle {
+  background: #89986D;
+  color: white;
+}
+
+.step.completed .step-circle {
+  background: #9CAB84;
+  color: white;
+}
+
+.step-label {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.step.active .step-label {
+  color: #89986D;
+}
+
+.file-upload {
+  border: 2px dashed #C5D89D;
+  border-radius: 8px;
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.file-upload:hover {
+  border-color: #89986D;
+  background: #F6F0D7;
+}
+
+.file-upload input {
+  display: none;
+}
+
+.file-upload-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  color: #9CAB84;
+}
+
+.file-upload-text {
+  font-size: 14px;
+  color: #374151;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.file-upload-hint {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.template-section {
+  background: #F6F0D7;
+  border: 1px solid #C5D89D;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.template-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.template-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #5a6845;
+}
+
+.template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.template-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid #C5D89D;
+  border-radius: 6px;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.template-item:hover {
+  border-color: #9CAB84;
+  box-shadow: 0 2px 8px rgba(137, 152, 109, 0.1);
+}
+
+.template-info {
+  flex: 1;
+}
+
+.template-name {
+  font-weight: 500;
+  color: #111827;
+}
+
+.template-url {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.template-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-icon {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-icon.load {
+  background: #F6F0D7;
+  color: #89986D;
+  border: 1px solid #C5D89D;
+}
+
+.btn-icon.load:hover {
+  background: #ede7ce;
+  border-color: #9CAB84;
+}
+
+.btn-icon.delete {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.btn-icon.delete:hover {
+  background: #fee2e2;
+}
+
+.submit-btn-section {
+  margin-bottom: 20px;
+}
+
+.submit-btn-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.submit-btn-item {
+  padding: 6px 12px;
+  background: #F6F0D7;
+  border: 1px solid #C5D89D;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #5a6845;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.submit-btn-item:hover {
+  background: #ede7ce;
+  border-color: #9CAB84;
+}
+
+.submit-btn-item.selected {
+  background: #89986D;
+  color: white;
+  border-color: #89986D;
+}
+
+.input-group {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.input-group input {
+  margin-bottom: 0;
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Dynamic Form Autofill</h1>
+      <p>Automate form filling with Excel data templates</p>
+    </div>
+    
+    <div class="content">
+      <!-- Alert Messages -->
+      <div id="alert" class="alert">
+        <svg class="alert-icon" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+        </svg>
+        <span id="alertText"></span>
+      </div>
+      
+      <!-- Steps Indicator -->
+      <div class="steps">
+        <div class="step active" id="step1">
+          <div class="step-circle">1</div>
+          <div class="step-label">Detect</div>
+        </div>
+        <div class="step" id="step2">
+          <div class="step-circle">2</div>
+          <div class="step-label">Map</div>
+        </div>
+        <div class="step" id="step3">
+          <div class="step-circle">3</div>
+          <div class="step-label">Process</div>
+        </div>
+      </div>
+      
+      <!-- Step 1: Detect Fields -->
+      <div id="detectSection">
+        <!-- Saved Templates -->
+        <div class="template-section" id="templateSection">
+          <div class="template-header">
+            <div class="template-title">Saved Templates</div>
+          </div>
+          <div class="template-list" id="templateList"></div>
+          <div id="noTemplates" class="hidden" style="text-align: center; padding: 16px; color: #9ca3af; font-size: 13px;">
+            No saved templates yet
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Current Page URL</label>
+          <input type="text" id="formUrl" readonly>
+        </div>
+        
+        <button class="btn btn-primary" id="detectBtn">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+          </svg>
+          Detect Form Fields
+        </button>
+      </div>
+      
+      <!-- Step 2: Map Fields -->
+      <div id="mapSection" class="hidden">
+        <div class="form-group">
+          <label>Upload Excel File</label>
+          <label class="file-upload">
+            <input type="file" id="excelFile" accept=".xlsx,.xls">
+            <svg class="file-upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+            <div class="file-upload-text">Click to upload Excel file</div>
+            <div class="file-upload-hint">XLSX or XLS format supported</div>
+          </label>
+        </div>
+        
+        <div id="fieldMappingContainer" class="hidden">
+          <!-- Submit Button Selection -->
+          <div class="submit-btn-section">
+            <label>Select Submit Button</label>
+            <div class="submit-btn-list" id="submitBtnList"></div>
+          </div>
+          
+          <label>Map Form Fields to Excel Columns</label>
+          <div class="field-list" id="fieldList"></div>
+          
+          <div class="checkbox-wrapper">
+            <input type="checkbox" id="recursiveMode">
+            <div class="checkbox-content">
+              <label for="recursiveMode">Enable Recursive Mode</label>
+              <p>Automatically submit all rows in sequence</p>
+            </div>
+          </div>
+          
+          <!-- Save Template Section -->
+          <div class="input-group">
+            <input type="text" id="templateName" placeholder="Template name (optional)">
+            <button class="btn btn-outline" id="saveTemplateBtn" style="width: auto; padding: 0 16px;">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V6h5a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2h5v5.586l-1.293-1.293zM9 4a1 1 0 012 0v2H9V4z"/>
+              </svg>
+              Save
+            </button>
+          </div>
+          
+          <button class="btn btn-success" id="startBtn">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+            </svg>
+            Start Autofill
+          </button>
+        </div>
+      </div>
+      
+      <!-- Step 3: Processing -->
+      <div id="processSection" class="hidden">
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-text" id="progressText">Processing...</div>
+        </div>
+        
+        <div class="btn-group">
+          <button class="btn btn-danger" id="stopBtn">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            Stop
+          </button>
+          <button class="btn btn-secondary" id="resetBtn">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+            </svg>
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="libs/xlsx.full.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

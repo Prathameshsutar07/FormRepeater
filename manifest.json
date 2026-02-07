@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Dynamic Form Autofill 2.0",
+  "version": "1.0.0",
+  "description": "Automatically fill dynamic forms with Excel data",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+   
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
